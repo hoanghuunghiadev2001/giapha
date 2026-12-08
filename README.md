@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gia phả trực tuyến
 
-## Getting Started
+Nền tảng gia phả cho nhiều dòng họ: cây gia phả tương tác, hồ sơ từng người, dòng đời, gia đình, ngày giỗ âm lịch.
+Next.js 15 (App Router) + Supabase (PostgreSQL, Auth, Row Level Security) + Tailwind CSS 4.
 
-First, run the development server:
+## Chạy thử ngay (chế độ demo)
 
-```bash
+```powershell
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở http://localhost:3000 rồi bấm **Xem dòng họ mẫu**. Chưa cấu hình Supabase thì ứng dụng dùng dữ liệu minh họa trong
+`src/lib/data/demo.ts`, chỉ xem được, không lưu.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Kết nối Supabase (miễn phí)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Tạo project tại supabase.com (gói Free).
+2. Vào **SQL Editor**, dán và chạy lần lượt `supabase/migrations/0001_init.sql`, `0002_natal_family.sql`, `0003_media_dates.sql` (bảng ảnh, kho file `media`, ngày âm có tháng nhuận).
+3. **Authentication › URL Configuration**: thêm `http://localhost:3000/auth/callback` (và tên miền thật khi triển khai) vào Redirect URLs.
+4. Sao chép `.env.example` thành `.env.local`, điền `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+5. `npm run dev`, đăng nhập bằng email, tạo dòng họ, thêm thủy tổ và con cháu.
 
-## Learn More
+## Cấu trúc
 
-To learn more about Next.js, take a look at the following resources:
+| Đường dẫn | Nội dung |
+| --- | --- |
+| `supabase/migrations/0001_init.sql` | Bảng dòng họ, thành viên, chi, người, hôn nhân, cha mẹ–con, sự kiện, link chia sẻ, nhật ký; RLS theo dòng họ; tìm tên không dấu |
+| `src/lib/lunar.ts` | Đổi âm–dương lịch (thuật toán Hồ Ngọc Đức), tính ngày giỗ kế tiếp (tháng nhuận, tháng thiếu, tiên thường) |
+| `src/lib/family.ts` | Chỉ mục quan hệ, dựng cây hậu duệ theo số đời, dòng tổ tiên, cách gọi |
+| `src/lib/data/repo.ts` | Đọc dữ liệu từ Supabase hoặc dữ liệu demo |
+| `src/app/actions.ts` | Đăng nhập bằng link email, tạo dòng họ, thêm người (kèm cha mẹ, vợ/chồng) |
+| `src/app/[slug]/…` | Trang chủ dòng họ, cây gia phả, danh sách thành viên, hồ sơ, thêm người |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Kiểm thử
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```powershell
+npm test
+```
 
-## Deploy on Vercel
+## Lộ trình tiếp theo
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Đã xong giai đoạn 1–2 (nền móng nhiều dòng họ, lõi gia phả). Tiếp theo: sửa/xóa hồ sơ và tiểu sử có phiên bản,
+trang chi/phái, nhập–xuất Excel, link chia sẻ + QR, sự kiện họ, nhắc giỗ qua email và Web Push.
+Đặc tả đầy đủ và bản thiết kế giao diện nằm trong hai tài liệu đi kèm dự án.
+"# giapha" 

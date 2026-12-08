@@ -1,103 +1,86 @@
-import Image from "next/image";
+import Link from 'next/link';
+import { DemoBanner, Seal } from '@/components/ui';
+import { getViewer, listMyClans } from '@/lib/data/repo';
+import { isDemo } from '@/lib/supabase/config';
+import { signOut } from './actions';
 
-export default function Home() {
+export default async function Home() {
+  const [viewer, clans] = await Promise.all([getViewer(), listMyClans()]);
+  const signedIn = isDemo || !!viewer;
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <>
+      <DemoBanner />
+      <header className="border-b border-vien bg-giay">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-6 py-3">
+          <Link href="/" className="flex items-center gap-3 font-serif text-lg font-bold">
+            <Seal /> Gia phả trực tuyến
+          </Link>
+          <div className="ml-auto flex items-center gap-2">
+            {viewer ? (
+              <>
+                <span className="hidden text-sm text-xam sm:inline">{viewer.email}</span>
+                <form action={signOut}>
+                  <button className="btn btn-ghost">Đăng xuất</button>
+                </form>
+              </>
+            ) : !isDemo ? (
+              <Link href="/dang-nhap" className="btn btn-primary">
+                Đăng nhập
+              </Link>
+            ) : null}
+          </div>
         </div>
+      </header>
+
+      <section className="bg-son text-[#FFF8EC]">
+        <div className="mx-auto max-w-6xl px-6 py-14">
+          <h1 className="max-w-3xl font-serif text-4xl leading-tight font-bold text-balance sm:text-5xl">
+            Gìn giữ gia phả, nối dài tình thân qua nhiều thế hệ
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg text-[#F6E6D6]">
+            Mỗi dòng họ một không gian riêng: cây gia phả tương tác, hồ sơ từng người, lịch giỗ âm lịch có nhắc nhở,
+            nhập từ Excel và chia sẻ bằng link. Miễn phí.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href={signedIn ? '/tao-dong-ho' : '/dang-nhap'} className="btn btn-gold">
+              Tạo dòng họ mới
+            </Link>
+            <Link href="/ho-nguyen-phu-xuan" className="btn border border-[#E9C9A8] text-[#FFF8EC]">
+              Xem dòng họ mẫu
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <main className="mx-auto max-w-6xl px-6 py-10">
+        <h2 className="font-serif text-2xl font-bold">Dòng họ của tôi</h2>
+        {signedIn ? (
+          clans.length ? (
+            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {clans.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/${c.slug}`} className="card block p-5 hover:border-son">
+                    <div className="font-serif text-xl font-bold">{c.name}</div>
+                    <div className="text-sm text-xam">
+                      {c.origin ?? 'Chưa ghi quê gốc'} · {c.role === 'admin' ? 'Quản trị' : c.role === 'editor' ? 'Biên tập' : 'Thành viên'}
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-xam">Bạn chưa tham gia dòng họ nào. Tạo mới, hoặc nhờ trưởng tộc gửi link mời.</p>
+          )
+        ) : (
+          <p className="mt-2 text-xam">
+            <Link href="/dang-nhap" className="font-semibold text-son underline">
+              Đăng nhập
+            </Link>{' '}
+            để xem các dòng họ bạn tham gia.
+          </p>
+        )}
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+    </>
   );
 }

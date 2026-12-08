@@ -1,26 +1,145 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-son: #8b1e1e;
+  --color-son-dam: #5e1212;
+  --color-son-nhat: #f4e9e2;
+  --color-dong: #c9a227;
+  --color-dong-chu: #8a6510;
+  --color-dong-nhat: #f3d98b;
+  --color-nga: #faf6ee;
+  --color-giay: #fffdf8;
+  --color-muc: #2b1d16;
+  --color-xam: #6b5a4e;
+  --color-vien: #e6dccb;
+  --color-nam: #2f5d8a;
+  --color-nu: #a0456b;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-serif: var(--font-display), Georgia, serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-nga);
+  color: var(--color-muc);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-dong);
+  outline-offset: 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--color-son);
+  color: #fff8ec;
+}
+.btn-primary:hover {
+  background: var(--color-son-dam);
+}
+.btn-gold {
+  background: var(--color-dong);
+  color: var(--color-muc);
+}
+.btn-ghost {
+  border: 1px solid #d9ccb6;
+  background: #fff;
+}
+.btn-ghost:hover {
+  background: var(--color-son-nhat);
+}
+.field {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #d9ccb6;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 16px;
+}
+.card {
+  background: var(--color-giay);
+  border: 1px solid var(--color-vien);
+  border-radius: 14px;
+}
+
+/* Cây gia phả: đường nối kiểu sơ đồ tổ chức */
+.tree ul {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 24px 0 0;
+}
+.tree > ul {
+  padding-top: 0;
+}
+.tree li {
+  list-style: none;
+  position: relative;
+  padding: 24px 6px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.tree li::before,
+.tree li::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 50%;
+  width: 50%;
+  height: 24px;
+  border-top: 1.5px solid #b9a88f;
+}
+.tree li::after {
+  right: auto;
+  left: 50%;
+  border-left: 1.5px solid #b9a88f;
+}
+.tree li:only-child::before,
+.tree li:only-child::after {
+  display: none;
+}
+.tree li:only-child {
+  padding-top: 0;
+}
+.tree li:first-child::before,
+.tree li:last-child::after {
+  border: 0 none;
+}
+.tree li:last-child::before {
+  border-right: 1.5px solid #b9a88f;
+  border-radius: 0 8px 0 0;
+}
+.tree li:first-child::after {
+  border-radius: 8px 0 0 0;
+}
+.tree ul ul::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 24px;
+  border-left: 1.5px solid #b9a88f;
+}
+.dots {
+  background-color: #f6f0e4;
+  background-image: radial-gradient(#e2d6c2 1px, transparent 1px);
+  background-size: 20px 20px;
 }
